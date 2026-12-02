@@ -79,7 +79,12 @@ fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${folder}`)
 
         files
             .filter(file => file.name.endsWith(".html"))
-            .sort((a, b) => a.name.localeCompare(b.name))
+           .sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, {
+        numeric: true,
+        sensitivity: "base"
+    })
+)
             .forEach(file => {
                 const link = document.createElement("a");
 
