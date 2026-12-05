@@ -1168,7 +1168,7 @@
     });
 
     btnHowToPlay.addEventListener("click", () => {
-      openInstructionBox(true);
+      openInstructionBox(false);
     });
 
     btnNarrate.addEventListener("click", () => {
@@ -1199,13 +1199,14 @@
 
     window.addEventListener("resize", fitStageToViewport);
 
-    // Initialize board and launch intro narration automatically on load
+// Initialize board and populate instructions without auto-starting narration
     window.addEventListener("DOMContentLoaded", () => {
       fitStageToViewport();
       renderProblems();
-      setTimeout(() => {
-        startNarrationSequence();
-      }, 350);
+      INSTRUCTION_TEXTS.forEach((item) => {
+        const el = document.getElementById(item.elId);
+        if (el) el.textContent = item.text;
+      });
     });
   </script>
 </body>
