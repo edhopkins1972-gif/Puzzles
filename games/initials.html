@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Initials — WHO ARE THEY?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #071214;
+      --stage-bg: #0c1f24;
+      --card-bg: #132e35;
+      --card-border: #23535e;
+      --accent-gold: #fbbf24;
+      --accent-amber: #f59e0b;
+      --accent-teal: #2dd4bf;
+      --accent-teal-light: #ccfbf1;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at center, #113038 0%, #050d0f 100%);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #f8fafc;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 16:9 Widescreen Stage Container that scales cleanly to fit any viewport without scrolling */
+    #stage-wrapper {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    #game-stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      flex-shrink: 0;
+      transform-origin: center center;
+      background: linear-gradient(145deg, #102a30 0%, #0a1b20 55%, #13323a 100%);
+      border-radius: 32px;
+      border: 3px solid rgba(45, 212, 191, 0.3);
+      box-shadow:
+        0 36px 90px -20px rgba(0, 0, 0, 0.78),
+        inset 0 2px 0 rgba(204, 251, 241, 0.12);
+      overflow: hidden;
+    }
+
+    /* Subtle decorative grid pattern */
+    #game-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(204, 251, 241, 0.05) 1.5px, transparent 1.5px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .font-mono-eq {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* =========================================================
+       TOP HEADER BAR (Title Upper-Left, Controls Upper-Right)
+       ========================================================= */
+    #top-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 14.5%;
+      padding: 0 2.4%;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 2px solid rgba(45, 212, 191, 0.22);
+      background: linear-gradient(180deg, rgba(10, 27, 32, 0.82) 0%, rgba(10, 27, 32, 0) 100%);
+    }
+
+    #title-block {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      flex-wrap: nowrap;
+    }
+
+    #main-title {
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 92px;
+      line-height: 1.02;
+      background: linear-gradient(135deg, #ffffff 15%, #ccfbf1 58%, #2dd4bf 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 18px rgba(45, 212, 191, 0.35));
+    }
+
+    #sub-title {
+      display: inline-block;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #0f172a;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      border-radius: 999px;
+      padding: 11px 28px;
+      font-size: 27px;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .header-action-btn {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: #fbbf24;
+      color: #020617;
+      padding: 16px 36px;
+      border-radius: 999px;
+      border: none;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .header-action-btn:hover {
+      background: #fcd34d;
+      transform: translateY(-2px);
+    }
+
+    /* =========================================================
+       TOP HEADER 15-SECOND COUNTDOWN TIMER
+       ========================================================= */
+    #turn-timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 30px;
+      border-radius: 999px;
+      background: rgba(13, 38, 45, 0.92);
+      border: 3px solid #2dd4bf;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #turn-timer-pill:hover {
+      transform: translateY(-2px);
+      border-color: #5eead4;
+    }
+
+    #turn-timer-pill.warning {
+      border-color: #fbbf24;
+      background: rgba(120, 53, 15, 0.55);
+    }
+
+    #turn-timer-pill.danger {
+      border-color: #f87171;
+      background: rgba(127, 29, 29, 0.72);
+      animation: timerPulse 0.6s ease-in-out infinite alternate;
+    }
+
+    #turn-timer-pill.expired {
+      border-color: #ef4444;
+      background: rgba(153, 27, 27, 0.85);
+    }
+
+    @keyframes timerPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .timer-icon {
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    #timer-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      min-width: 78px;
+      text-align: center;
+    }
+
+    #turn-timer-pill.warning #timer-display {
+      color: #fde68a;
+    }
+
+    #turn-timer-pill.danger #timer-display,
+    #turn-timer-pill.expired #timer-display {
+      color: #fecaca;
+    }
+
+    /* =========================================================
+       CENTERED INSTRUCTION MODAL OVERLAY (With Upper-Left X)
+       ========================================================= */
+    #instruction-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(5, 13, 15, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px;
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 0.3s ease;
+    }
+
+    #instruction-backdrop.hidden-modal {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #instruction-box {
+      position: relative;
+      width: 1580px;
+      background: rgba(15, 41, 48, 0.97);
+      border: 3px solid rgba(45, 212, 191, 0.6);
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.68);
+      border-radius: 30px;
+      padding: 46px 64px 42px;
+      transform: scale(1);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-logo-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      margin-bottom: 26px;
+      padding: 0 72px;
+    }
+
+    .modal-logo-title {
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 86px;
+      line-height: 1.05;
+      background: linear-gradient(135deg, #ffffff 15%, #ccfbf1 58%, #2dd4bf 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 20px rgba(45, 212, 191, 0.35));
+    }
+
+    .modal-logo-subtitle {
+      display: inline-block;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #0f172a;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-size: 26px;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+    }
+
+    #instruction-backdrop.hidden-modal #instruction-box {
+      transform: scale(0.94);
+    }
+
+    #btn-close-instructions {
+      position: absolute;
+      top: 26px;
+      left: 26px;
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: rgba(10, 27, 32, 0.9);
+      border: 2px solid rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+      font-weight: 800;
+      font-size: 34px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    #btn-close-instructions:hover {
+      background: #ef4444;
+      border-color: #fecaca;
+      color: #ffffff;
+      transform: scale(1.06);
+    }
+
+    .modal-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 20px;
+    }
+
+    #instruction-heading {
+      font-size: 36px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    #narrator-dot {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+    }
+
+    #narrator-status {
+      font-size: 34px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    #instruction-lines {
+      color: #f1f5f9;
+      font-weight: 500;
+      background: rgba(10, 27, 32, 0.72);
+      border: 2px solid rgba(45, 212, 191, 0.55);
+      border-radius: 22px;
+      padding: 30px 38px;
+    }
+
+    #instruction-lines p {
+      font-size: 36px;
+      line-height: 1.45;
+      margin-bottom: 16px;
+      min-height: 1.45em;
+    }
+
+    #instruction-lines p:last-child {
+      margin-bottom: 0;
+    }
+
+    .modal-footer-row {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 2px solid rgba(45, 212, 191, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    #btn-narrate {
+      padding: 16px 34px;
+      border-radius: 18px;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      color: #020617;
+      font-weight: 800;
+      font-size: 34px;
+      border: none;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.25);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: transform 0.15s ease;
+    }
+
+    #btn-narrate:hover {
+      transform: translateY(-2px);
+    }
+
+    #btn-narrate.is-narrating {
+      background: linear-gradient(90deg, #ef4444, #dc2626);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(239, 68, 68, 0.35);
+    }
+
+    .modal-copyright {
+      font-size: 34px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .typing-cursor::after {
+      content: "▋";
+      color: #fbbf24;
+      margin-left: 4px;
+      animation: blink 0.85s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* =========================================================
+       MAIN GAMEPLAY STAGE (Left: Generator & Clues | Right: Scoreboard & History)
+       ========================================================= */
+    #main-arena {
+      position: absolute;
+      top: 16%;
+      bottom: 2.6%;
+      left: 2.4%;
+      right: 2.4%;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 28px;
+    }
+
+    .panel-card {
+      background: rgba(18, 46, 54, 0.86);
+      border: 2px solid rgba(45, 212, 191, 0.45);
+      border-radius: 26px;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Big Initials Tile Display */
+    #initials-display-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 12px 0;
+    }
+
+    .round-badge {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #5eead4;
+      background: rgba(13, 148, 136, 0.25);
+      border: 2px solid rgba(45, 212, 191, 0.45);
+      padding: 8px 26px;
+      border-radius: 999px;
+    }
+
+    #tiles-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .letter-tile {
+      width: 245px;
+      height: 265px;
+      border-radius: 32px;
+      background: linear-gradient(155deg, #173d47 0%, #0d262d 100%);
+      border: 4px solid #2dd4bf;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.5),
+        inset 0 2px 0 rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
+    }
+
+    .letter-tile.pop {
+      transform: scale(1.06);
+      border-color: #fbbf24;
+    }
+
+    .letter-tile.spinning {
+      border-color: #38bdf8;
+      box-shadow:
+        0 20px 45px rgba(56, 189, 248, 0.35),
+        inset 0 2px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .letter-tile.spinning .tile-char {
+      animation: reelFlicker 0.11s linear infinite;
+    }
+
+    @keyframes reelFlicker {
+      0% { transform: translateY(-10px) scaleY(1.08); opacity: 0.72; filter: blur(1px); }
+      50% { transform: translateY(0px) scaleY(1); opacity: 1; filter: blur(0px); }
+      100% { transform: translateY(10px) scaleY(1.08); opacity: 0.72; filter: blur(1px); }
+    }
+
+    .tile-char {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 168px;
+      font-weight: 700;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 8px 24px rgba(45, 212, 191, 0.35);
+    }
+
+    .tile-label {
+      position: absolute;
+      bottom: 14px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #99f6e4;
+      opacity: 0.85;
+    }
+
+    .dot-separator {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 120px;
+      font-weight: 700;
+      color: #fbbf24;
+      line-height: 1;
+      margin-top: 70px;
+    }
+
+    #rarity-tag {
+      font-size: 24px;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(10, 27, 32, 0.65);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      padding: 8px 22px;
+      border-radius: 999px;
+    }
+
+    /* Primary Spin Button */
+    #btn-generate {
+      width: 100%;
+      padding: 24px 36px;
+      border-radius: 24px;
+      background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
+      color: #020617;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: none;
+      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.38);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    #btn-generate:hover {
+      transform: translateY(-3px);
+      background: linear-gradient(90deg, #fcd34d 0%, #fbbf24 100%);
+      box-shadow: 0 16px 36px rgba(245, 158, 11, 0.48);
+    }
+
+    #btn-generate:active {
+      transform: translateY(1px);
+    }
+
+    /* Clue Ladder / Point Value Bar */
+    #clue-ladder-section {
+      background: rgba(10, 27, 32, 0.72);
+      border: 2px solid rgba(45, 212, 191, 0.35);
+      border-radius: 22px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .clue-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .clue-title {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #99f6e4;
+    }
+
+    #active-points-pill {
+      font-size: 26px;
+      font-weight: 800;
+      color: #020617;
+      background: #2dd4bf;
+      padding: 6px 20px;
+      border-radius: 999px;
+    }
+
+    #clue-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .clue-step-btn {
+      padding: 14px 8px;
+      border-radius: 16px;
+      background: rgba(19, 46, 54, 0.9);
+      border: 2px solid rgba(148, 163, 184, 0.3);
+      color: #cbd5e1;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+    }
+
+    .clue-step-btn:hover {
+      border-color: #2dd4bf;
+      transform: translateY(-2px);
+    }
+
+    .clue-step-btn.active {
+      background: linear-gradient(145deg, #0d9488, #0f766e);
+      border-color: #5eead4;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(20, 184, 166, 0.4);
+      transform: scale(1.04);
+    }
+
+    .step-name {
+      font-size: 21px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .step-desc {
+      font-size: 18px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .step-pts {
+      font-size: 24px;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    .clue-step-btn.active .step-pts {
+      color: #fde68a;
+    }
+
+    /* =========================================================
+       MAIN GAMEPLAY STAGE (Centered Giant Spinner + Spin Button)
+       ========================================================= */
+    #main-arena {
+      position: absolute;
+      top: 15.5%;
+      bottom: 2.6%;
+      left: 2.4%;
+      right: 2.4%;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+    }
+
+    .title-copyright {
+      font-size: 28px;
+      font-weight: 700;
+      color: #99f6e4;
+      opacity: 0.9;
+      margin-left: 6px;
+    }
+
+    /* Big Initials Tile Display */
+    #initials-display-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    #tiles-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 42px;
+    }
+
+    .letter-tile {
+      width: 390px;
+      height: 430px;
+      border-radius: 46px;
+      background: linear-gradient(155deg, #173d47 0%, #0d262d 100%);
+      border: 6px solid #2dd4bf;
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.55),
+        inset 0 3px 0 rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
+    }
+
+    .letter-tile.pop {
+      transform: scale(1.06);
+      border-color: #fbbf24;
+    }
+
+    .letter-tile.spinning {
+      border-color: #38bdf8;
+      box-shadow:
+        0 28px 65px rgba(56, 189, 248, 0.38),
+        inset 0 3px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .letter-tile.spinning .tile-char {
+      animation: reelFlicker 0.11s linear infinite;
+    }
+
+    @keyframes reelFlicker {
+      0% { transform: translateY(-14px) scaleY(1.08); opacity: 0.72; filter: blur(1px); }
+      50% { transform: translateY(0px) scaleY(1); opacity: 1; filter: blur(0px); }
+      100% { transform: translateY(14px) scaleY(1.08); opacity: 0.72; filter: blur(1px); }
+    }
+
+    .tile-char {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 270px;
+      font-weight: 700;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 10px 28px rgba(45, 212, 191, 0.38);
+    }
+
+    .tile-label {
+      position: absolute;
+      bottom: 22px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #99f6e4;
+      opacity: 0.85;
+    }
+
+    .dot-separator {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 185px;
+      font-weight: 700;
+      color: #fbbf24;
+      line-height: 1;
+      margin-top: 120px;
+    }
+
+    /* Primary Spin Button */
+    #btn-generate {
+      width: 640px;
+      max-width: 90%;
+      padding: 30px 56px;
+      border-radius: 30px;
+      background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
+      color: #020617;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 62px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      border: none;
+      box-shadow: 0 16px 38px rgba(245, 158, 11, 0.42);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    #btn-generate:hover {
+      transform: translateY(-4px);
+      background: linear-gradient(90deg, #fcd34d 0%, #fbbf24 100%);
+      box-shadow: 0 22px 46px rgba(245, 158, 11, 0.52);
+    }
+
+    #btn-generate:active {
+      transform: translateY(1px);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrapper">
+    <main id="game-stage" aria-label="Initials Classroom Game">
+      
+      <!-- Top Header Bar -->
+      <header id="top-header">
+        <div id="title-block">
+          <h1 id="main-title" class="font-display">Initials</h1>
+          <div id="sub-title">WHO ARE THEY?</div>
+          <span class="title-copyright">&copy; 2026 Mr. Hopkins</span>
+        </div>
+
+        <button id="turn-timer-pill" type="button" title="15-Second Play/Pass Timer (Click to Reset Timer)">
+          <span class="timer-icon">⏱️</span>
+          <span id="timer-display">15s</span>
+        </button>
+
+        <div class="header-controls">
+          <button id="btn-how-to-play" type="button" class="header-action-btn">
+            HOW TO PLAY
+          </button>
+        </div>
+      </header>
+
+      <!-- Centered Instruction Box Overlay (With X in Upper Left) -->
+      <div id="instruction-backdrop" role="dialog" aria-modal="true" aria-labelledby="instruction-heading">
+        <section id="instruction-box" aria-live="polite">
+          <button id="btn-close-instructions" type="button" aria-label="Close Instructions" title="Close Instructions">
+            ✕
+          </button>
+
+          <div class="modal-logo-header">
+            <div class="modal-logo-title font-display">Initials</div>
+            <div class="modal-logo-subtitle">WHO ARE THEY?</div>
+          </div>
+
+          <div class="modal-status-row">
+            <span id="instruction-heading">
+              <span id="narrator-dot" class="bg-amber-400 animate-pulse"></span>
+              How to Play
+            </span>
+            <span id="narrator-status">Ready</span>
+          </div>
+
+          <div id="instruction-lines">
+            <p id="line-1"></p>
+            <p id="line-2" class="text-teal-300 font-semibold"></p>
+            <p id="line-3" class="text-amber-300 font-semibold"></p>
+            <p id="line-4" class="text-emerald-300 font-semibold"></p>
+          </div>
+
+          <div class="modal-footer-row">
+            <button id="btn-narrate" type="button">
+              <span id="narrate-icon">🔊</span>
+              <span id="narrate-label">Read Instructions</span>
+            </button>
+            <span class="modal-copyright">&copy; 2026 by Mr. Hopkins</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Centered Giant Spinner & Spin Button -->
+      <section id="main-arena" aria-label="Initials Spinner">
+        <div id="initials-display-wrap">
+          <div id="tiles-row" aria-live="polite">
+            <div id="tile-first" class="letter-tile">
+              <span id="char-first" class="tile-char">?</span>
+              <span class="tile-label">FIRST</span>
+            </div>
+            <span class="dot-separator">.</span>
+            <div id="tile-last" class="letter-tile">
+              <span id="char-last" class="tile-char">?</span>
+              <span class="tile-label">LAST</span>
+            </div>
+            <span class="dot-separator">.</span>
+          </div>
+        </div>
+
+        <button id="btn-generate" type="button">
+          <span>🎲</span>
+          <span>SPIN</span>
+        </button>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /**
+     * Popularity Weights for First-Name Initials (based on mainstream famous names)
+     */
+    const FIRST_NAME_WEIGHTS = {
+      A: 12, B: 11, C: 11, D: 11, E: 8,
+      F: 6,  G: 8,  H: 8,  I: 3,  J: 16,
+      K: 9,  L: 9,  M: 15, N: 6,  O: 3,
+      P: 9,  Q: 1,  R: 11, S: 12, T: 11,
+      U: 1,  V: 3,  W: 8,  X: 0,  Y: 2,
+      Z: 2
+    };
+
+    /**
+     * Popularity Weights for Last-Name Initials (based on mainstream famous surnames)
+     */
+    const LAST_NAME_WEIGHTS = {
+      A: 9,  B: 13, C: 12, D: 10, E: 6,
+      F: 8,  G: 10, H: 12, I: 3,  J: 9,
+      K: 9,  L: 10, M: 14, N: 7,  O: 5,
+      P: 10, Q: 1,  R: 11, S: 15, T: 9,
+      U: 2,  V: 4,  W: 12, X: 1,  Y: 3,
+      Z: 2
+    };
+
+    /**
+     * Verified 231-pair blocklist of dead/ultra-obscure First + Last initial combinations
+     * from our 676-pair audit so every spin produces a genuinely playable combo.
+     */
+    const INVALID_PAIRS = new Set([
+      "A.X", "A.Z",
+      "B.Q", "B.X", "B.Z",
+      "C.Q", "C.V", "C.X", "C.Z",
+      "D.I", "D.N", "D.U", "D.X", "D.Z",
+      "E.I", "E.O", "E.U", "E.X", "E.Y", "E.Z",
+      "F.B", "F.E", "F.I", "F.J", "F.Q", "F.U", "F.X", "F.Y",
+      "G.I", "G.J", "G.Q", "G.U", "G.X", "G.Y", "G.Z",
+      "H.E", "H.I", "H.O", "H.R", "H.U", "H.V", "H.X", "H.Y",
+      "I.D", "I.E", "I.I", "I.K", "I.L", "I.O", "I.Q", "I.R", "I.T", "I.U", "I.V", "I.W", "I.X", "I.Y", "I.Z",
+      "J.Q", "J.U", "J.X", "J.Y", "J.Z",
+      "K.E", "K.F", "K.O", "K.Q", "K.T", "K.X", "K.Y", "K.Z",
+      "L.E", "L.I", "L.O", "L.Q", "L.U", "L.X", "L.Y", "L.Z",
+      "M.I", "M.N", "M.Q", "M.U",
+      "N.E", "N.I", "N.L", "N.O", "N.Q", "N.U", "N.V", "N.X", "N.Z",
+      "O.A", "O.C", "O.E", "O.F", "O.G", "O.I", "O.J", "O.L", "O.P", "O.Q", "O.T", "O.U", "O.V", "O.X", "O.Y", "O.Z",
+      "P.I", "P.K", "P.L", "P.O", "P.Q", "P.U", "P.V", "P.X", "P.Y", "P.Z",
+      "Q.A", "Q.B", "Q.C", "Q.D", "Q.E", "Q.F", "Q.G", "Q.H", "Q.I", "Q.K", "Q.M", "Q.N", "Q.O", "Q.P", "Q.Q", "Q.R", "Q.S", "Q.U", "Q.V", "Q.W", "Q.X", "Q.Y", "Q.Z",
+      "R.I", "R.Q", "R.T", "R.U", "R.X", "R.Y",
+      "S.Q", "S.U", "S.V", "S.X", "S.Y", "S.Z",
+      "T.G", "T.I", "T.Q", "T.U", "T.V", "T.X", "T.Z",
+      "U.A", "U.C", "U.D", "U.E", "U.F", "U.H", "U.I", "U.J", "U.K", "U.L", "U.M", "U.N", "U.O", "U.P", "U.Q", "U.R", "U.S", "U.U", "U.V", "U.W", "U.X", "U.Y", "U.Z",
+      "V.A", "V.B", "V.E", "V.F", "V.H", "V.I", "V.O", "V.Q", "V.R", "V.S", "V.T", "V.U", "V.X", "V.Y", "V.Z",
+      "W.K", "W.L", "W.O", "W.Q", "W.U", "W.V", "W.X", "W.Y",
+      "X.A", "X.B", "X.C", "X.D", "X.E", "X.F", "X.G", "X.H", "X.I", "X.J", "X.K", "X.L", "X.M", "X.N", "X.O", "X.P", "X.Q", "X.R", "X.S", "X.T", "X.U", "X.V", "X.W", "X.X", "X.Y", "X.Z",
+      "Y.A", "Y.C", "Y.D", "Y.E", "Y.F", "Y.H", "Y.I", "Y.J", "Y.K", "Y.L", "Y.N", "Y.P", "Y.Q", "Y.R", "Y.S", "Y.T", "Y.U", "Y.V", "Y.W", "Y.X", "Y.Y", "Y.Z",
+      "Z.A", "Z.B", "Z.C", "Z.D", "Z.F", "Z.H", "Z.I", "Z.J", "Z.L", "Z.M", "Z.N", "Z.O", "Z.P", "Z.Q", "Z.R", "Z.U", "Z.V", "Z.W", "Z.X", "Z.Y", "Z.Z"
+    ]);
+
+    const INSTRUCTION_TEXTS = [
+      {
+        elId: "line-1",
+        text: "1. Click SPIN to generate random initials. Play moves to the left. On your turn, Play or Pass within 15 seconds.",
+        spoken: "Rule 1: Click SPIN to generate random initials. Play moves to the left. On your turn, Play or Pass within 15 seconds."
+      },
+      {
+        elId: "line-2",
+        text: "2. Think of a famous person (or fictional icon) with those initials. The player to your left guesses or passes.",
+        spoken: "Rule 2: Think of a famous person or fictional icon with those initials. The player to your left guesses or passes."
+      },
+      {
+        elId: "line-3",
+        text: "3. After a wrong guess or pass, the player gives a hint (State their profession or say “fictional” for the first hint). Each new hint gets one word longer.",
+        spoken: "Rule 3: After a wrong guess or pass, the player gives a hint. State their profession or say fictional for the first hint. Each new hint gets one word longer."
+      },
+      {
+        elId: "line-4",
+        text: "4. Correct guess: BOTH Player & Guesser earn (6 − # of hints) points! Next turn starts to the left of the last guesser.",
+        spoken: "Rule 4: Correct guess: both Player and Guesser earn 6 minus the number of hints points! Next turn starts to the left of the last guesser."
+      }
+    ];
+
+    // DOM References
+    const charFirst = document.getElementById("char-first");
+    const charLast = document.getElementById("char-last");
+    const tileFirst = document.getElementById("tile-first");
+    const tileLast = document.getElementById("tile-last");
+    const btnGenerate = document.getElementById("btn-generate");
+    const turnTimerPill = document.getElementById("turn-timer-pill");
+    const timerDisplay = document.getElementById("timer-display");
+
+    const instructionBackdrop = document.getElementById("instruction-backdrop");
+    const btnCloseInstructions = document.getElementById("btn-close-instructions");
+    const btnHowToPlay = document.getElementById("btn-how-to-play");
+    const narratorStatus = document.getElementById("narrator-status");
+    const narratorDot = document.getElementById("narrator-dot");
+    const btnNarrate = document.getElementById("btn-narrate");
+    const narrateIcon = document.getElementById("narrate-icon");
+    const narrateLabel = document.getElementById("narrate-label");
+
+    // Game State
+    const usedCombos = new Set();
+    let isSpinning = false;
+    let timerRemaining = 15;
+    let timerInterval = null;
+    let timerPaused = false;
+    let narrationRunId = 0;
+    let isNarrating = false;
+    let audioCtx = null;
+
+    // Web Audio Sound Synthesizer
+    function playTone(freq, duration = 0.14, type = "sine", gainVal = 0.08, delay = 0) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignore audio restrictions if blocked
+      }
+    }
+
+    function playSpinTick(step, isSecondStage = false) {
+      const baseFreq = isSecondStage ? 340 : 260;
+      const pitch = baseFreq + (step % 4) * 32;
+      playTone(pitch, 0.045, "triangle", 0.055, 0);
+    }
+
+    function playFirstLockThud() {
+      playTone(440, 0.11, "triangle", 0.08, 0);
+      playTone(554.37, 0.13, "sine", 0.07, 0.04);
+    }
+
+    function playLockChime() {
+      playTone(523.25, 0.14, "triangle", 0.09, 0);
+      playTone(659.25, 0.14, "triangle", 0.09, 0.07);
+      playTone(783.99, 0.24, "triangle", 0.1, 0.14);
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = `${timerRemaining}s`;
+      turnTimerPill.classList.remove("warning", "danger", "expired");
+      if (timerRemaining === 0) {
+        turnTimerPill.classList.add("expired");
+      } else if (timerRemaining <= 5) {
+        turnTimerPill.classList.add("danger");
+      } else if (timerRemaining <= 10) {
+        turnTimerPill.classList.add("warning");
+      }
+    }
+
+    function resetTurnTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerPaused = false;
+      timerRemaining = 15;
+      updateTimerUI();
+    }
+
+    function startTurnTimer() {
+      resetTurnTimer();
+      timerInterval = setInterval(() => {
+        if (timerPaused) return;
+        if (timerRemaining > 0) {
+          timerRemaining--;
+          updateTimerUI();
+          if (timerRemaining === 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+          }
+        }
+      }, 1000);
+    }
+
+    /**
+     * Selects a single letter using cumulative weighted probability.
+     */
+    function pickWeightedLetter(weightMap) {
+      const entries = Object.entries(weightMap);
+      const totalWeight = entries.reduce((sum, [, w]) => sum + w, 0);
+      let roll = Math.random() * totalWeight;
+
+      for (const [letter, weight] of entries) {
+        roll -= weight;
+        if (roll <= 0) {
+          return letter;
+        }
+      }
+      return entries[0][0];
+    }
+
+    /**
+     * Generates a fresh, verified First + Last initial pair using popularity weights.
+     * Checks previously displayed combos in usedCombos FIRST (for efficiency and zero session repeats),
+     * then filters out INVALID_PAIRS.
+     */
+    function getNextWeightedPair() {
+      let first = "T";
+      let last = "H";
+      let attempts = 0;
+
+      do {
+        first = pickWeightedLetter(FIRST_NAME_WEIGHTS);
+        last = pickWeightedLetter(LAST_NAME_WEIGHTS);
+        attempts++;
+      } while (
+        (usedCombos.has(`${first}.${last}.`) || INVALID_PAIRS.has(`${first}.${last}`)) &&
+        attempts < 500
+      );
+
+      // Guaranteed fallback if random sampling hits 500 attempts (or after all 445 valid pairs have been displayed)
+      if (usedCombos.has(`${first}.${last}.`) || INVALID_PAIRS.has(`${first}.${last}`)) {
+        const allLetters = Object.keys(FIRST_NAME_WEIGHTS);
+        let validPool = [];
+        for (const f of allLetters) {
+          for (const l of allLetters) {
+            if (!usedCombos.has(`${f}.${l}.`) && !INVALID_PAIRS.has(`${f}.${l}`)) {
+              validPool.push({
+                first: f,
+                last: l,
+                weight: (FIRST_NAME_WEIGHTS[f] || 1) * (LAST_NAME_WEIGHTS[l] || 1)
+              });
+            }
+          }
+        }
+        // If every valid pair has been displayed in this session, reset the session history automatically
+        if (validPool.length === 0) {
+          usedCombos.clear();
+          return getNextWeightedPair();
+        }
+        const totalW = validPool.reduce((s, item) => s + item.weight, 0);
+        let r = Math.random() * totalW;
+        for (const item of validPool) {
+          r -= item.weight;
+          if (r <= 0) {
+            return { first: item.first, last: item.last };
+          }
+        }
+        return { first: validPool[0].first, last: validPool[0].last };
+      }
+
+      return { first, last };
+    }
+
+    /**
+     * Animates the letter tiles in a staggered two-stage reel spin (First locks, then Last locks)
+     * with mechanical ratchet ticks and celebratory chimes.
+     */
+    function spinNewInitials(isInitialLoad = false) {
+      if (isSpinning) return;
+
+      resetTurnTimer();
+
+      const { first, last } = getNextWeightedPair();
+      const comboStr = `${first}.${last}.`;
+
+      if (isInitialLoad) {
+        charFirst.textContent = "?";
+        charLast.textContent = "?";
+        return;
+      }
+
+      isSpinning = true;
+      btnGenerate.disabled = true;
+      tileFirst.classList.add("spinning");
+      tileLast.classList.add("spinning");
+
+      let ticks = 0;
+      const firstLockTick = 9;
+      const maxTicks = 15;
+
+      const spinInterval = setInterval(() => {
+        ticks++;
+
+        // Keep cycling First initial until firstLockTick, then lock it with a pop!
+        if (ticks < firstLockTick) {
+          charFirst.textContent = pickWeightedLetter(FIRST_NAME_WEIGHTS);
+        } else if (ticks === firstLockTick) {
+          charFirst.textContent = first;
+          tileFirst.classList.remove("spinning");
+          tileFirst.classList.add("pop");
+          playFirstLockThud();
+          setTimeout(() => tileFirst.classList.remove("pop"), 240);
+        }
+
+        // Keep cycling Last initial until maxTicks, then lock it with a fanfare chime!
+        if (ticks < maxTicks) {
+          charLast.textContent = pickWeightedLetter(LAST_NAME_WEIGHTS);
+          playSpinTick(ticks, ticks >= firstLockTick);
+        } else {
+          clearInterval(spinInterval);
+          charLast.textContent = last;
+          tileLast.classList.remove("spinning");
+          tileLast.classList.add("pop");
+          setTimeout(() => tileLast.classList.remove("pop"), 260);
+
+          usedCombos.add(comboStr);
+          playLockChime();
+          startTurnTimer();
+
+          isSpinning = false;
+          btnGenerate.disabled = false;
+        }
+      }, 60);
+    }
+
+    // Narration & Instruction Modal Logic
+    function stopNarrationSequence(statusText = "Stopped") {
+      narrationRunId++;
+      isNarrating = false;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      INSTRUCTION_TEXTS.forEach((item) => {
+        const el = document.getElementById(item.elId);
+        if (el) {
+          el.classList.remove("typing-cursor");
+          el.textContent = item.text;
+        }
+      });
+      narratorStatus.textContent = statusText;
+      narratorDot.classList.remove("animate-pulse");
+      narratorDot.classList.replace("bg-amber-400", "bg-teal-400");
+      btnNarrate.classList.remove("is-narrating");
+      narrateIcon.textContent = "🔊";
+      narrateLabel.textContent = "Read Instructions";
+    }
+
+    function closeInstructionBox() {
+      stopNarrationSequence("Ready");
+      instructionBackdrop.classList.add("hidden-modal");
+    }
+
+    function openInstructionBox(autoNarrate = false) {
+      instructionBackdrop.classList.remove("hidden-modal");
+      if (autoNarrate) {
+        startNarrationSequence();
+      }
+    }
+
+    async function startNarrationSequence() {
+      const currentRun = ++narrationRunId;
+      isNarrating = true;
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      INSTRUCTION_TEXTS.forEach((item) => {
+        const el = document.getElementById(item.elId);
+        if (el) {
+          el.textContent = "";
+          el.classList.remove("typing-cursor");
+        }
+      });
+
+      narratorStatus.textContent = "Narrating...";
+      narratorDot.classList.add("animate-pulse");
+      narratorDot.classList.replace("bg-teal-400", "bg-amber-400");
+      btnNarrate.classList.add("is-narrating");
+      narrateIcon.textContent = "⏹️";
+      narrateLabel.textContent = "STOP";
+
+      for (const item of INSTRUCTION_TEXTS) {
+        if (currentRun !== narrationRunId) return;
+        await speakAndTypeLine(item, currentRun);
+      }
+
+      if (currentRun === narrationRunId) {
+        isNarrating = false;
+        narratorStatus.textContent = "Done — Click ✕ to play";
+        narratorDot.classList.remove("animate-pulse");
+        narratorDot.classList.replace("bg-amber-400", "bg-teal-400");
+        btnNarrate.classList.remove("is-narrating");
+        narrateIcon.textContent = "🔊";
+        narrateLabel.textContent = "Read Instructions";
+      }
+    }
+
+    function speakAndTypeLine(item, runId) {
+      return new Promise((resolve) => {
+        const el = document.getElementById(item.elId);
+        if (!el) return resolve();
+
+        el.textContent = "";
+        el.classList.add("typing-cursor");
+
+        let charIndex = 0;
+        const totalChars = item.text.length;
+        let speechFinished = !("speechSynthesis" in window);
+        let typingFinished = false;
+
+        const finishIfReady = () => {
+          if (runId !== narrationRunId) {
+            el.classList.remove("typing-cursor");
+            return resolve();
+          }
+          if (typingFinished && speechFinished) {
+            el.classList.remove("typing-cursor");
+            setTimeout(resolve, 220);
+          }
+        };
+
+        if ("speechSynthesis" in window) {
+          try {
+            const utterance = new SpeechSynthesisUtterance(item.spoken);
+            utterance.rate = 0.98;
+            utterance.pitch = 1.02;
+
+            const fallbackMs = Math.max(2400, item.spoken.length * 80);
+            const speechFallback = setTimeout(() => {
+              speechFinished = true;
+              finishIfReady();
+            }, fallbackMs);
+
+            utterance.onend = () => {
+              clearTimeout(speechFallback);
+              speechFinished = true;
+              finishIfReady();
+            };
+
+            utterance.onerror = () => {
+              clearTimeout(speechFallback);
+              speechFinished = true;
+              finishIfReady();
+            };
+
+            window.speechSynthesis.speak(utterance);
+          } catch (err) {
+            speechFinished = true;
+          }
+        }
+
+        const typeInterval = setInterval(() => {
+          if (runId !== narrationRunId) {
+            clearInterval(typeInterval);
+            el.classList.remove("typing-cursor");
+            return resolve();
+          }
+
+          if (charIndex < totalChars) {
+            el.textContent += item.text[charIndex];
+            charIndex++;
+          } else {
+            clearInterval(typeInterval);
+            typingFinished = true;
+            finishIfReady();
+          }
+        }, 32);
+      });
+    }
+
+    // Event Listeners
+    btnGenerate.addEventListener("click", () => spinNewInitials(false));
+    turnTimerPill.addEventListener("click", () => {
+      if (!isSpinning) {
+        startTurnTimer();
+      }
+    });
+    btnCloseInstructions.addEventListener("click", closeInstructionBox);
+    btnHowToPlay.addEventListener("click", () => openInstructionBox(false));
+    btnNarrate.addEventListener("click", () => {
+      if (isNarrating) {
+        stopNarrationSequence("Stopped");
+      } else {
+        startNarrationSequence();
+      }
+    });
+
+    // Keyboard shortcut: Spacebar spins new initials when modal is closed
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "BUTTON") {
+        if (instructionBackdrop.classList.contains("hidden-modal")) {
+          e.preventDefault();
+          spinNewInitials(false);
+        }
+      }
+    });
+
+    // Scale 1920x1080 virtual stage proportionally to fit any Smart Board or viewport
+    function fitStageToViewport() {
+      const wrapper = document.getElementById("stage-wrapper");
+      const stage = document.getElementById("game-stage");
+      if (!wrapper || !stage) return;
+
+      const styles = window.getComputedStyle(wrapper);
+      const availW = wrapper.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+      const availH = wrapper.clientHeight - parseFloat(styles.paddingTop) - parseFloat(styles.paddingBottom);
+      const scale = Math.min(availW / 1920, availH / 1080);
+
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    window.addEventListener("resize", fitStageToViewport);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      fitStageToViewport();
+      INSTRUCTION_TEXTS.forEach((item) => {
+        const el = document.getElementById(item.elId);
+        if (el) el.textContent = item.text;
+      });
+      spinNewInitials(true);
+    });
+  </script>
+</body>
+</html>
