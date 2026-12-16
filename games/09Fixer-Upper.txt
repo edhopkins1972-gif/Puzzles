@@ -1,0 +1,4 @@
+{blue}“This house is all painted in pinks and [TEALS]?”
+{pink}“A fine kitchen, at [LEAST], to cook your meals.”
+{blue}“The [SLATE] roof leaks and the air is too [STALE].”
+{pink}“The price is a [STEAL], (and I need a sale.)”
