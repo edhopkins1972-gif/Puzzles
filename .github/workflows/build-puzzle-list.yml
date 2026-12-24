@@ -1,1 +1,30 @@
-
+name: Build puzzle list
+on:
+  push:
+    paths: ['games/puzzles/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write puzzles.json (only puzzles that have both a .txt and a .jpg)
+        run: |
+          python3 - <<'PY'
+          import os, re, json
+          folder = 'games/puzzles'
+          files = set(os.listdir(folder))
+          names = [f[:-4] for f in files if f.endswith('.txt') and f[:-4] + '.jpg' in files]
+          def key(s):
+              m = re.match(r'\d+', s)
+              return (int(m.group()) if m else 9999, s.lower())
+          json.dump(sorted(names, key=key), open('games/puzzles.json', 'w'), indent=1)
+          PY
+      - name: Commit if the list changed
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add games/puzzles.json
+          git diff --cached --quiet || (git commit -m "Update puzzle list" && git push)
