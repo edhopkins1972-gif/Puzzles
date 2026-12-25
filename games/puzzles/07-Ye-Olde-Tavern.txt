@@ -1,4 +1,4 @@
-Allow me to show you to your [SEAT].
-[SATE] your appetite on bread and meat.
-Sip [TEAS] imported from the Far [EAST].
-Not even the King [EATS] such a feast.
+{pink}"Allow me to show you to your [SEAT].
+{pink}[SATE] your appetite on bread and meat.
+{pink}Sip [TEAS] imported from the Far [EAST].
+{pink}Not even the King [EATS] such a feast."
