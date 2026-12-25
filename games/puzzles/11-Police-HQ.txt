@@ -1,4 +1,4 @@
-Don’t [REACT] in anger. Play good cop, rookie.
-[CATER] to his demands. Promise him a cookie.
-You keep him talking, so I can [TRACE] the call.
-He stole a [CRATE] full of sneakers from the mall.
+{blue}"Don’t [REACT] in anger. Play good cop, rookie.
+{blue}[CATER] to his demands. Promise him a cookie.
+{blue}You keep him talking, so I can [TRACE] the call.
+{blue}He stole a [CRATE] full of sneakers from the mall."
