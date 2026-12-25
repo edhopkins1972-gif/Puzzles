@@ -186,7 +186,7 @@ addEventListener('resize',fit);fit();
   try{
     const r=await fetch('puzzles.json',{cache:'no-cache'});if(!r.ok)throw 0;
     puzzles=(await r.json()).map((base,i)=>({base,
-      title:`${parseInt(base,10)||i+1}. `+cap(base.replace(/^\d+[-_ ]*/,'').replace(/[-_]+/g,' ')||'Puzzle')}));
+      title:`${parseInt(base,10)===0?'':(parseInt(base,10)||i+1)+'. '} `+cap(base.replace(/^\d+[-_ ]*/,'').replace(/[-_]+/g,' ')||'Puzzle')}));
   }catch(e){return message('Could not load puzzles.json. Open this page through GitHub Pages or a local web server, not by double-clicking the file.')}
   if(!puzzles.length)return message('No puzzles yet. Add a .txt and a .jpg to the puzzles folder.');
   sel.innerHTML=puzzles.map((p,i)=>`<option value="${i}">${esc(p.title)}</option>`).join('');
