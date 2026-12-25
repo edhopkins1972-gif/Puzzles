@@ -1,4 +1,4 @@
-“Who [CARES] if the grocery prices are high?
-It doesn’t [SCARE] me;  I know how to get by.
-My brain [RACES] ahead of all you goobers.
-I have [ACRES] of land, planted in tubers!”
+{blue}“Who [CARES] if the grocery prices are high?
+{blue}It doesn’t [SCARE] me;  I know how to get by.
+{blue}My brain [RACES] ahead of all you goobers.
+{blue}I have [ACRES] of land, planted in tubers!”
