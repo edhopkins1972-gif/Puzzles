@@ -1,4 +1,4 @@
-Come have a [GANDER] at pure delight.
-Forbidden fruit is the sweetest bite.
-I've [RANGED] this [GARDEN] from end to end.
-There is no [DANGER]. Trust me… your friend.
+{blue}"Come have a [GANDER] at pure delight.
+{blue}Forbidden fruit is the sweetest bite.
+{blue}I've [RANGED] this [GARDEN] from end to end.
+{blue}There is no [DANGER]. Trust me… your friend."
