@@ -1,4 +1,4 @@
-To beat the foe will be a [SNAP].
-We'll build a bridge and [SPAN] the gap.
-While he [NAPS] we'll make our plans.
-His goose is cooked and we're the [PANS]!
+{blue}"To beat the foe will be a [SNAP].
+{blue}We'll build a bridge and [SPAN] the gap.
+{blue}While he [NAPS] we'll make our plans.
+{blue}His goose is cooked and we're the [PANS]!"
